@@ -7,9 +7,10 @@ A secure, modular platform for planning, delivery, monitoring, financing, procur
 ## Current status
 
 - **Phase 1 scaffold:** complete. The monorepo, seven Next.js applications, NestJS API, shared packages, Docker Compose services, and health endpoints exist.
-- **Phase 2 identity platform:** implemented in code. It covers cookie based sessions, rotating refresh tokens, CSRF protection, Argon2id passwords, role and scope authorization, audit events, and the identity seed catalog.
-- **Verification pending:** the PostgreSQL migration, seed, and integration tests have not yet been executed because the local Docker engine was not running. These must pass before Phase 2 is treated as complete.
-- **Documentation:** `docs/` still contains some Phase 0 status text and must be synchronized with the implemented code.
+- **Phase 2 identity platform:** implemented in code. It covers cookie based sessions, rotating refresh tokens, CSRF protection, Argon2id passwords, role and scope authorization, audit events, the identity seed catalog, and the central login flow.
+- **Frontend integration:** the admin portal hosts the central login and forced password change pages. The admin and water supply applications are connected to central login through shared middleware and server session helpers. The remaining five applications still use the original static shell.
+- **Verification pending:** the PostgreSQL migration, seed, and database backed integration and end to end tests have not yet been executed because the local Docker engine could not start. These must pass before Phase 2 is treated as complete.
+- **Documentation:** `docs/` is synchronized with the implemented identity layer, including the outstanding verification items.
 
 ## Architecture
 
@@ -71,6 +72,16 @@ pnpm dev
 
 Planned ports: admin 3000, water 3001, sanitation 3002, villages 3003, monitoring 3004, finance 3005, GIS 3006, API 4000.
 
+Seed data contains reference and system records only. Create the first administrator explicitly with the bootstrap command, which reads the password from the environment and never stores it in a file:
+
+```bash
+BOOTSTRAP_ADMIN_EMAIL=admin@example.gov.pk \
+BOOTSTRAP_ADMIN_PASSWORD='<at least 12 characters>' \
+pnpm --filter @prswssp/api db:bootstrap-admin
+```
+
+On PowerShell, set `$env:BOOTSTRAP_ADMIN_EMAIL` and `$env:BOOTSTRAP_ADMIN_PASSWORD` for the current session before running the command. The account is forced to change its password at first login. Sign in through the central login page on the admin portal at `http://localhost:3000/login`.
+
 Useful checks:
 
 ```bash
@@ -90,6 +101,8 @@ Implemented in the identity layer:
 - CSRF double submit tokens plus Origin and Referer allowlist validation.
 - Argon2id password hashing with a minimum length policy.
 - Deny by default route guards, application access checks, and resource scope checks.
+- Server components read identity through cookie forwarding; application middleware is a UX gate only and never replaces API authorization.
+- No session or refresh tokens are stored in browser JavaScript; only the CSRF token is readable.
 - Append only audit events for authentication and session activity.
 - Environment validation with no production fallback secrets.
 

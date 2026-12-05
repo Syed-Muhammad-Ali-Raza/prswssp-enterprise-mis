@@ -1,8 +1,8 @@
 # Implementation Plan — PRSWSSP Enterprise MIS
 
-**Status:** Phase 0 draft for approval
-**Version:** 0.1
-**Date:** 2026-12-04
+**Status:** Phase 2 implementation in progress (identity platform)
+**Version:** 0.2
+**Date:** 2026-12-05
 
 ## 1. Delivery model
 
@@ -131,6 +131,27 @@ Tasks:
 13. Add the central login page to the admin portal and connect at least two other apps.
 14. Add unit, integration, and authorization-matrix tests.
 15. Update docs and OpenAPI artifact.
+
+Progress (2026-12-05):
+
+- Done in code: identity and audit Prisma schema plus migration; application,
+  permission, and system-role seeds; Argon2id passwords with policy and lockout;
+  CSRF endpoint and guard; CORS allowlist; secure cookie configuration; access
+  JWT with permission and scope guards; refresh rotation and reuse detection;
+  logout, logout-all, and session listing/revocation; password reset and forced
+  change endpoints; audit logging; `/auth/me`; `@prswssp/auth` server, client,
+  React, and middleware helpers; central login and forced password-change pages
+  in the admin portal; admin and water applications connected to central login;
+  bootstrap administrator CLI; unit tests for password, crypto, rate limiting,
+  scope authorization, CSRF, and permission guards.
+- Verified on this machine: lint, TypeScript typecheck, API unit tests, and the
+  full monorepo build pass.
+- Not yet verified: PostgreSQL migration, seed, and database-backed integration
+  and end-to-end tests. The Docker engine was unavailable while working, so these
+  checks are still outstanding and must pass before Phase 2 is complete.
+- Not yet implemented: invitation emails, reset-password and forgot-password UI,
+  admin unlock/activation workflows, `authz_version` cache eviction tests, and
+  connecting the remaining five applications to central login.
 
 Exit criteria:
 
