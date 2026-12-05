@@ -176,7 +176,7 @@ function keysMatching(predicate: (definition: PermissionDefinition) => boolean):
   return PERMISSIONS.filter(predicate).map((definition) => definition.key);
 }
 
-const ROLE_PERMISSIONS: Record<SystemRoleKey, string[]> = {
+export const ROLE_PERMISSIONS: Record<SystemRoleKey, string[]> = {
   SUPER_ADMIN: PERMISSIONS.map((definition) => definition.key),
   SYSTEM_ADMIN: [
     ...keysMatching((definition) => definition.key.startsWith("admin.")),
