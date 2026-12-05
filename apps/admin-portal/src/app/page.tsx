@@ -1,89 +1,151 @@
+import { getDisplayName } from "@prswssp/auth";
+import { requireSession } from "@prswssp/auth/server";
 import {
   AppShell,
   Badge,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   PageHeader,
   StatCard,
+  type NavItem,
 } from "@prswssp/ui";
-import { env } from "@/lib/env";
+import Link from "next/link";
 
-export default function HomePage() {
+import { serverEnv } from "@/lib/server-env";
+
+import { LogoutButton } from "./logout-button";
+
+export const dynamic = "force-dynamic";
+
+const navItems: NavItem[] = [
+  { label: "Dashboard", href: "/" },
+  { label: "Change password", href: "/change-password" },
+];
+
+export default async function HomePage() {
+  const session = await requireSession({
+    apiBaseUrl: serverEnv.apiInternalUrl,
+    loginUrl: "/login",
+    returnTo: "/",
+  });
+
   return (
-    <AppShell appName="Central Administration" appKey="admin">
+    <AppShell
+      appName="Central Administration"
+      appKey="admin"
+      navItems={navItems}
+    >
       <div className="space-y-6">
         <PageHeader
-          eyebrow="Phase 1"
+          eyebrow="Phase 2"
           title="Central Administration"
-          description="Central administration portal for identity, access, hierarchy, configuration, and audit."
-          actions={<Badge variant="success">Foundation ready</Badge>}
+          description={`Signed in as ${getDisplayName(session)} (${session.user.email}).`}
+          actions={<LogoutButton />}
         />
+
+        {session.user.mustChangePassword ? (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Your account requires a password change.{" "}
+            <Link className="font-medium underline" href="/change-password">
+              Set a new password
+            </Link>
+            .
+          </div>
+        ) : null}
 
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard
-            label="Application shell"
-            value="Ready"
-            hint="Independent Next.js application"
-            tone="success"
+            label="Identity"
+            value={session.user.status}
+            hint="Account status from the central identity service"
+            tone={session.user.status === "ACTIVE" ? "success" : "default"}
           />
           <StatCard
-            label="Shared platform"
-            value="Connected"
-            hint="UI, types, validation, and API client"
+            label="Applications"
+            value={String(session.applications.length)}
+            hint="Applications this account can open"
           />
           <StatCard
-            label="Next phase"
-            value="Identity"
-            hint="Authentication and RBAC"
-            tone="warning"
+            label="Permissions"
+            value={String(session.permissions.length)}
+            hint="Effective permissions resolved server-side"
           />
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>System-wide scope</CardTitle>
+              <CardTitle>Your applications</CardTitle>
+              <CardDescription>
+                Access is granted by role assignments and enforced by the API.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="space-y-3 text-sm text-muted-foreground">
-            <li key="Central login and session entry point (Phase 2)" className="flex gap-2">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-              <span>Central login and session entry point (Phase 2)</span>
-            </li>
-            <li key="User, role, permission, and application administration (Phase 3)" className="flex gap-2">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-              <span>User, role, permission, and application administration (Phase 3)</span>
-            </li>
-            <li key="Administrative hierarchy, settings, and audit review" className="flex gap-2">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-              <span>Administrative hierarchy, settings, and audit review</span>
-            </li>
-              </ul>
+              {session.applications.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No application access has been granted yet.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {session.applications.map((application) => (
+                    <li
+                      key={application.key}
+                      className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
+                    >
+                      <div>
+                        <p className="text-sm font-medium">{application.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {application.key}
+                        </p>
+                      </div>
+                      {application.baseUrl ? (
+                        <a
+                          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                          href={application.baseUrl}
+                        >
+                          Open
+                        </a>
+                      ) : (
+                        <Badge variant="outline">Local</Badge>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Foundation status</CardTitle>
+              <CardTitle>Role assignments</CardTitle>
+              <CardDescription>
+                Scoped assignments that feed server-side authorization.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm text-muted-foreground">
-              <p>
-                This shell is intentionally minimal. Business workflows are implemented in the
-                approved phase for this application.
-              </p>
-              <div className="rounded-lg border bg-muted/40 p-3">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  API endpoint
+            <CardContent>
+              {session.assignments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No active role assignments.
                 </p>
-                <p className="mt-1 break-all font-mono text-xs text-foreground">
-                  {env.NEXT_PUBLIC_API_URL}
-                </p>
-              </div>
-              <p>
-                Central authentication, permission checks, and audit are enabled in Phase 2.
-              </p>
+              ) : (
+                <ul className="space-y-3">
+                  {session.assignments.map((assignment, index) => (
+                    <li
+                      key={`${assignment.roleKey}-${assignment.scopeId ?? "global"}-${index}`}
+                      className="rounded-lg border px-3 py-2"
+                    >
+                      <p className="text-sm font-medium">{assignment.roleKey}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {assignment.scopeType}
+                        {assignment.scopeName ? ` - ${assignment.scopeName}` : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </CardContent>
           </Card>
         </div>
