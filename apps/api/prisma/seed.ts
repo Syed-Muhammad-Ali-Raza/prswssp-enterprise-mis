@@ -535,20 +535,5 @@ export async function seed(prisma: PrismaClient): Promise<void> {
   );
 }
 
-async function main(): Promise<void> {
-  const { PrismaClient: PrismaClientConstructor } = await import("@prisma/client");
-  const prisma = new PrismaClientConstructor();
-
-  try {
-    await seed(prisma);
-  } finally {
-    await prisma.$disconnect();
-  }
-}
-
-if (process.env.NODE_ENV !== "test") {
-  void main().catch((error: unknown) => {
-    console.error("Seeding failed:", error);
-    process.exitCode = 1;
-  });
-}
+// The CLI entry point lives in seed-cli.ts so that importing this module in
+// tests never triggers seeding as a side effect.
