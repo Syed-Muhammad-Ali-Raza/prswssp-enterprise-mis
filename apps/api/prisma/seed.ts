@@ -30,7 +30,7 @@ interface ApplicationSeed {
   sortOrder: number;
 }
 
-const APPLICATIONS: readonly ApplicationSeed[] = [
+export const APPLICATIONS: readonly ApplicationSeed[] = [
   {
     key: "admin",
     name: "Central Administration",
