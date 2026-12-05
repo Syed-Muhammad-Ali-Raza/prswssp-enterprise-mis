@@ -14,13 +14,14 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:status": "prisma migrate status",
     "db:seed": "tsx prisma/seed.ts",
+    "db:bootstrap-admin": "tsx prisma/bootstrap-admin.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
     "@nestjs/config": "4.0.4",
     "@nestjs/core": "11.2.12",
-    "@nestjs/jwt": "12.0.5",
+    "@nestjs/jwt": "11.0.2",
     "@nestjs/platform-express": "11.2.12",
     "@nestjs/swagger": "11.4.8",
     "@prisma/client": "6.19.3",
