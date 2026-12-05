@@ -2,6 +2,7 @@ import { Controller, Get, HttpStatus, Res } from "@nestjs/common";
 import { ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 
+import { Public } from "../common/auth/decorators";
 import { PrismaService } from "../prisma/prisma.service";
 
 export interface LivenessResponse {
@@ -20,6 +21,7 @@ export interface ReadinessResponse {
   };
 }
 
+@Public()
 @ApiTags("Health")
 @Controller("health")
 export class HealthController {
