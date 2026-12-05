@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Dependency build-script approvals (pnpm 11+). Every package with a lifecycle
+# script must be explicitly allowed or denied; unreviewed scripts fail install.
+allowBuilds:
+  "@parcel/watcher": true
+  "argon2": true
+  "@prisma/client": true
+  "@prisma/engines": true
+  "@scarf/scarf": true
+  "esbuild": true
+  "prisma": true
+  "sharp": true

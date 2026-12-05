@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  PNPM_VERSION: "12.26.0"
+
+jobs:
+  quality:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Validate Prisma schema
+        run: corepack pnpm --filter @prswssp/api exec prisma validate
+        env:
+          DATABASE_URL: postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public
+
+      - name: Lint
+        run: corepack pnpm lint
+
+      - name: Typecheck
+        run: corepack pnpm typecheck
+
+      - name: Unit tests
+        run: corepack pnpm test
+
+      - name: Build
+        run: corepack pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  migrations:
+    name: Migration and seed check
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: prswssp
+          POSTGRES_PASSWORD: prswssp
+          POSTGRES_DB: prswssp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U prswssp -d prswssp"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Apply migrations
+        run: corepack pnpm --filter @prswssp/api db:migrate
+
+      - name: Verify migration status
+        run: corepack pnpm --filter @prswssp/api db:status
+
+      - name: Seed reference data
+        run: corepack pnpm --filter @prswssp/api db:seed
+
+      - name: Seed is idempotent
+        run: corepack pnpm --filter @prswssp/api db:seed
+
+  docker-api:
+    name: Build API image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          tags: prswssp-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

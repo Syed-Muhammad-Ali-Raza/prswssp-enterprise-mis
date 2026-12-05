@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@prswssp/config-tailwind/theme.css";
+
+@source "../../../../packages/ui/src";
+
+html,
+body {
+  min-height: 100%;
+}

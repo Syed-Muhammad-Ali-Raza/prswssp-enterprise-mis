@@ -1,0 +1,21 @@
+{
+  "name": "@prswssp/validation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Zod contract schemas for PRSWSSP",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prswssp/shared-types": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@prswssp/config-typescript": "workspace:*",
+    "typescript": "5.9.3"
+  }
+}

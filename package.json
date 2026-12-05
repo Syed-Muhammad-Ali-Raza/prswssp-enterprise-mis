@@ -1,0 +1,36 @@
+{
+  "name": "prswssp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PRSWSSP Enterprise Management Information System",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "dev:api": "pnpm --filter @prswssp/api dev",
+    "build": "turbo run build",
+    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @prswssp/api db:generate",
+    "db:migrate": "pnpm --filter @prswssp/api db:migrate",
+    "db:migrate:dev": "pnpm --filter @prswssp/api db:migrate:dev",
+    "db:seed": "pnpm --filter @prswssp/api db:seed",
+    "db:studio": "pnpm --filter @prswssp/api db:studio",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "@prswssp/config-eslint": "workspace:*",
+    "eslint": "9.39.5",
+    "prettier": "3.10.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3"
+  }
+}

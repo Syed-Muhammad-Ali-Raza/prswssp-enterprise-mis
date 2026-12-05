@@ -1,0 +1,21 @@
+{
+  "name": "@prswssp/utilities",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-agnostic utilities for PRSWSSP",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@prswssp/config-typescript": "workspace:*",
+    "typescript": "5.9.3"
+  }
+}
