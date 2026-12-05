@@ -40,6 +40,11 @@ export function useSession(): SessionContextValue {
   return context;
 }
 
+export function useCan(permission: string): boolean {
+  const { can } = useSession();
+  return can(permission);
+}
+
 export function Can({
   permission,
   children,
