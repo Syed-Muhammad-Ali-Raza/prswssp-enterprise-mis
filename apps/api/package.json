@@ -15,8 +15,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:status": "prisma migrate status",
-    "db:seed": "tsx prisma/seed-cli.ts",
-    "db:bootstrap-admin": "tsx prisma/bootstrap-admin.ts",
+    "db:seed": "prisma generate && tsx prisma/seed-cli.ts",
+    "db:bootstrap-admin": "prisma generate && tsx prisma/bootstrap-admin.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {
