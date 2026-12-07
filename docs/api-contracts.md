@@ -1,8 +1,8 @@
 # API Contracts — PRSWSSP Enterprise MIS
 
-**Status:** Phase 0 draft for approval
+**Status:** Phase 2 identity platform implemented
 **Base path:** `/api/v1`
-**Date:** 2026-12-04
+**Date:** 2026-12-07
 
 ## 1. Conventions
 
@@ -370,10 +370,13 @@ Feature responses use GeoJSON `FeatureCollection`. Limits and simplification are
 
 ## 16. OpenAPI and client generation
 
-- NestJS generates OpenAPI 3.1 at build time.
-- The artifact is committed under `docs/openapi.json` (planned Phase 1/2) and checked in CI.
-- `packages/api-client` generates TypeScript path/component types from the artifact.
-- Contract tests fail when the runtime schema and committed artifact diverge.
+- NestJS generates the OpenAPI 3.0 document from controller metadata.
+- The artifact is committed at `apps/api/openapi.json`. Regenerate it with
+  `pnpm --filter @prswssp/api openapi:generate`.
+- CI runs `pnpm --filter @prswssp/api openapi:check` and fails when the runtime
+  schema and committed artifact diverge.
+- `packages/api-client` may generate TypeScript path/component types from the
+  artifact when those types are needed.
 - Frontends never import NestJS DTO classes or Prisma types.
 
 ## 17. API change management

@@ -253,13 +253,17 @@ Role keys are stable. Display names may change. System roles cannot be deleted.
 - `requireSession()` — redirect to central login when unauthenticated.
 - `SessionProvider` and `useSession()` — client cache of the current identity.
 - `useCan(permission, scope?)` and `<Can>` — UX gating only.
-- `createAuthMiddleware({ appKey })` — cookie-presence check and login redirect.
+- `createAuthMiddleware({ appKey })` — cookie-presence check and login redirect, mounted through each app's `proxy.ts` file (Next.js 16 renamed middleware to proxy).
 - `getAccessibleApps()` — app switcher data from `/auth/me`.
 - `buildLoginUrl(returnTo)` and `validateReturnTo()` — allowlist enforcement.
 
+The admin portal exposes the central sign-in page plus `forgot-password` and
+`reset-password` pages. Every other application links to the same sign-in page
+and validates `returnTo` against `AUTH_ALLOWED_REDIRECT_ORIGINS` before using it.
+
 Rules:
 
-- Middleware does not verify JWTs; it only avoids rendering protected shells for obviously anonymous users.
+- The proxy does not verify JWTs; it only avoids rendering protected shells for obviously anonymous users.
 - Layouts validate the session through the API.
 - On `401 TOKEN_EXPIRED`, the client refreshes once and retries; on `401 TOKEN_STALE`, it refreshes and retries; on repeated failure, redirect to login.
 - Never read `prswssp_at` or `prswssp_rt` in JavaScript. Only `prswssp_csrf` is readable.
@@ -269,7 +273,8 @@ Rules:
 
 - Argon2id with tuned memory/time parameters (baseline: 64 MiB, 3 iterations, parallelism 1). Parameters are encoded in the hash and can be upgraded on login.
 - Minimum 12 characters, maximum 128. Screen against a breached-password list when available. No forced composition rules.
-- Password reset tokens: 32 bytes, hashed at rest, single use, 30-minute expiry.
+- Password reset tokens: 32 bytes, hashed at rest, single use, 30-minute expiry. The central login page links to a request form, and the emailed link opens the reset page on the admin portal.
+- Reset emails are sent over SMTP. Local development captures them in Mailpit at `http://localhost:8025`. Outside production, setting `AUTH_EXPOSE_RESET_TOKEN=true` also returns the token in the forgot-password response for automated tests; the flag is ignored when `NODE_ENV=production`.
 - Invitations: 7-day expiry, single use, force password change on first login.
 - Administrators cannot view existing passwords. Resetting a password revokes other sessions.
 - Email change requires re-verification and is audited.

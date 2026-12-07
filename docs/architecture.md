@@ -137,7 +137,7 @@ apps/<app>/
 │   ├── features/            # feature modules (components, hooks, api)
 │   ├── components/          # app-specific composition
 │   ├── lib/                 # env, query client, navigation config
-│   └── middleware.ts        # session-cookie presence + redirect only
+│   └── proxy.ts             # Next.js 16 session-cookie presence + redirect only
 ├── public/
 ├── Dockerfile
 ├── next.config.ts
@@ -155,7 +155,7 @@ apps/<app>/
 | Package | Responsibility | Must not |
 |---|---|---|
 | `@prswssp/ui` | Presentational primitives, layouts, tables, dialogs, form controls, loading/error/empty states, pagination, filters. | Call APIs, read cookies, or encode business rules. |
-| `@prswssp/auth` | Server session helpers, client session context, `Can` component, middleware helper, app-switcher data. | Implement login/password/token logic; that belongs to the API. |
+| `@prswssp/auth` | Server session helpers, client session context, `Can` component, proxy helper, app-switcher data. | Implement login/password/token logic; that belongs to the API. |
 | `@prswssp/api-client` | Typed fetch wrapper, error normalization, CSRF header handling, TanStack Query utilities, generated OpenAPI types. | Contain domain business logic or secrets. |
 | `@prswssp/shared-types` | Enums, response envelopes, pagination types, shared contract interfaces. | Import app or backend-internal code. |
 | `@prswssp/validation` | Zod schemas for cross-boundary forms and API payloads, grouped by domain with subpath exports. | Import Prisma types or server-only modules. |
@@ -184,7 +184,7 @@ No package imports an app. No shared package imports another app's feature code.
 
 ### 6.4 Rendering and authorization
 
-- Middleware checks only for the presence of the session cookie and redirects to central login. It does not validate signatures or permissions.
+- The Next.js 16 proxy checks only for the presence of the session cookie and redirects to central login. It does not validate signatures or permissions.
 - Layouts call the API `/auth/me`; invalid sessions redirect to login with a validated `returnTo`.
 - UI permission checks improve UX only. Every API call is authorized again.
 - Permission-denied pages use a consistent state and never leak entity existence.
@@ -413,6 +413,7 @@ Full conventions and endpoint catalog: `docs/api-contracts.md`.
 | ADR-013 | In-process events + transactional outbox for critical events | Keeps the monolith simple while preventing lost financial/procurement side effects. |
 | ADR-014 | Central login UI in the admin portal | One login experience; the API remains the identity source of truth. A dedicated auth app can be extracted later. |
 | ADR-015 | MapLibre, TanStack Table, Recharts | Open, vendor-neutral GIS and data-display libraries that fit the shadcn/Tailwind stack. |
+| ADR-016 | Next.js 16 `proxy.ts` for session redirects | Next.js deprecated `middleware.ts`; the proxy convention keeps the cheap cookie-presence gate explicit and separate from API authorization. |
 
 ## 16. Risks and mitigations
 

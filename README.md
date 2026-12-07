@@ -8,7 +8,8 @@ A secure, modular platform for planning, delivery, monitoring, financing, procur
 
 - **Phase 1 scaffold:** complete. The monorepo, seven Next.js applications, NestJS API, shared packages, Docker Compose services, and health endpoints exist.
 - **Phase 2 identity platform:** implemented in code. It covers cookie based sessions, rotating refresh tokens, CSRF protection, Argon2id passwords, role and scope authorization, audit events, the identity seed catalog, and the central login flow.
-- **Frontend integration:** the admin portal hosts the central login and forced password change pages. The admin and water supply applications are connected to central login through shared middleware and server session helpers. The remaining five applications still use the original static shell.
+- **Frontend integration:** the admin portal hosts the central login, forced password change, forgot password, and reset password pages. All seven applications are connected to central login through shared proxy and server session helpers. The business workspaces remain placeholders until their approved phases.
+- **API contract:** the OpenAPI artifact is committed at `apps/api/openapi.json` and generated from the Nest controller metadata.
 - **Verification pending:** the PostgreSQL migration, seed, and database backed integration and end to end tests have not yet been executed because the local Docker engine could not start. These must pass before Phase 2 is treated as complete.
 - **Documentation:** `docs/` is synchronized with the implemented identity layer, including the outstanding verification items.
 
@@ -82,6 +83,8 @@ pnpm --filter @prswssp/api db:bootstrap-admin
 
 On PowerShell, set `$env:BOOTSTRAP_ADMIN_EMAIL` and `$env:BOOTSTRAP_ADMIN_PASSWORD` for the current session before running the command. The account is forced to change its password at first login. Sign in through the central login page on the admin portal at `http://localhost:3000/login`.
 
+Password reset emails are captured by Mailpit at `http://localhost:8025`. In development, `AUTH_EXPOSE_RESET_TOKEN=true` also returns the reset token in the forgot-password response so the flow can be tested without an email client; the flag is ignored when `NODE_ENV=production`.
+
 Useful checks:
 
 ```bash
@@ -89,6 +92,7 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+pnpm --filter @prswssp/api openapi:check
 ```
 
 ## Security baseline
@@ -101,12 +105,12 @@ Implemented in the identity layer:
 - CSRF double submit tokens plus Origin and Referer allowlist validation.
 - Argon2id password hashing with a minimum length policy.
 - Deny by default route guards, application access checks, and resource scope checks.
-- Server components read identity through cookie forwarding; application middleware is a UX gate only and never replaces API authorization.
+- Server components read identity through cookie forwarding; the application proxy is a UX gate only and never replaces API authorization.
 - No session or refresh tokens are stored in browser JavaScript; only the CSRF token is readable.
 - Append only audit events for authentication and session activity.
 - Environment validation with no production fallback secrets.
 
-Before production use, the team must verify migrations and integration tests on a real database, run dependency and secret scans, confirm production cookie and secret settings, review PII encryption, and keep the OpenAPI artifact synchronized with the API.
+Before production use, the team must verify migrations and integration tests on a real database, run dependency and secret scans, confirm production cookie and secret settings, review PII encryption, and keep the committed OpenAPI artifact synchronized with the API.
 
 Never commit `.env` files, credentials, tokens, or real personal data. Development credentials in Docker Compose are local only.
 

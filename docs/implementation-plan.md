@@ -132,7 +132,7 @@ Tasks:
 14. Add unit, integration, and authorization-matrix tests.
 15. Update docs and OpenAPI artifact.
 
-Progress (2026-12-05):
+Progress (2026-12-07):
 
 - Done in code: identity and audit Prisma schema plus migration; application,
   permission, and system-role seeds; Argon2id passwords with policy and lockout;
@@ -140,18 +140,36 @@ Progress (2026-12-05):
   JWT with permission and scope guards; refresh rotation and reuse detection;
   logout, logout-all, and session listing/revocation; password reset and forced
   change endpoints; audit logging; `/auth/me`; `@prswssp/auth` server, client,
-  React, and middleware helpers; central login and forced password-change pages
-  in the admin portal; admin and water applications connected to central login;
-  bootstrap administrator CLI; unit tests for password, crypto, rate limiting,
-  scope authorization, CSRF, and permission guards.
-- Verified on this machine: lint, TypeScript typecheck, API unit tests, and the
-  full monorepo build pass.
+  React, and proxy helpers; central login, forced password-change, forgot-password,
+  and reset-password pages in the admin portal; all seven applications connected
+  to central login; bootstrap administrator CLI; unit tests for password, crypto,
+  rate limiting, scope authorization, CSRF, permission guards, and password
+  reset client calls.
+- Migrated the front-end session gate from the deprecated Next.js `middleware`
+  convention to `proxy.ts` in every application.
+- Added a committed OpenAPI artifact at `apps/api/openapi.json`, a generator that
+  builds it from the same metadata as the served Swagger UI, and a CI check that
+  fails when the artifact drifts from the implementation.
+- Verified on this machine: lint, TypeScript typecheck, API unit tests (10 suites,
+  77 tests), auth package tests (3 suites, 18 tests), the full monorepo build,
+  and `openapi:check`. The built admin portal returned 200 for `/login`,
+  `/forgot-password`, and `/reset-password`, and redirected an anonymous `/` to
+  the central login page.
+- Verified the password reset flow in a browser against a local API and
+  PostgreSQL instance: the forgot form returned the generic result, an invalid
+  reset token produced the expected error, a valid token reset the password, and
+  the new password signed in to the admin portal with all seven applications
+  listed. The same run exercised the server-side reset-token exposure flag; no
+  token or credential is recorded in this repository.
 - Not yet verified: PostgreSQL migration, seed, and database-backed integration
   and end-to-end tests. The Docker engine was unavailable while working, so these
   checks are still outstanding and must pass before Phase 2 is complete.
-- Not yet implemented: invitation emails, reset-password and forgot-password UI,
-  admin unlock/activation workflows, `authz_version` cache eviction tests, and
-  connecting the remaining five applications to central login.
+- Not yet implemented: invitation emails, admin unlock/activation workflows,
+  `authz_version` cache eviction integration tests, and database-backed
+  authorization-matrix tests. Phase 2 task 7 names admin unlock, while Phase 3
+  task 2 assigns the administration user workflows; the identity-side
+  `invalidateAuthorization` hook exists, but the admin API and UI are deferred
+  until that ownership conflict is resolved.
 
 Exit criteria:
 
