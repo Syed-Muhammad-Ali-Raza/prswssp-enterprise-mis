@@ -2,7 +2,7 @@
 
 **Current phase:** Phase 2 - Identity Platform (verification in progress)
 **Last updated:** 2026-12-07
-**Repository state:** Phase 1 monorepo scaffold and the Phase 2 identity platform are implemented. All seven applications use the central login, the admin portal hosts password reset, the OpenAPI artifact is committed and checked in CI, and unit tests, lint, typecheck, and build pass. PostgreSQL migration, seed, and database-backed integration tests are still unverified because the Docker engine was unavailable. Do not treat Phase 2 as complete until those checks pass.
+**Repository state:** Phase 1 monorepo scaffold and the Phase 2 identity platform are implemented. All seven applications use the central login, the admin portal hosts password reset, the OpenAPI artifact is committed and checked in CI, unit tests, lint, typecheck, and build pass, and the migration plus idempotent seed pass in CI against PostgreSQL 16 with PostGIS. Database-backed integration and end-to-end tests are still unverified because the local Docker engine was unavailable. Do not treat Phase 2 as complete until those checks pass.
 
 These instructions apply to every human or AI agent working in this repository. Read them before changing files.
 

@@ -161,9 +161,14 @@ Progress (2026-12-07):
   the new password signed in to the admin portal with all seven applications
   listed. The same run exercised the server-side reset-token exposure flag; no
   token or credential is recorded in this repository.
-- Not yet verified: PostgreSQL migration, seed, and database-backed integration
-  and end-to-end tests. The Docker engine was unavailable while working, so these
-  checks are still outstanding and must pass before Phase 2 is complete.
+- Verified in CI: the `Migration and seed check` job applies the migration,
+  verifies migration status, and seeds twice to prove idempotency against the
+  `postgis/postgis:16-3.4` service. All three CI jobs passed on commit `43340ad`;
+  an earlier run failed because `db:seed` assumed a generated Prisma client,
+  which the seed and bootstrap scripts now generate themselves.
+- Not yet verified: database-backed integration and end-to-end tests. The Docker
+  engine was unavailable while working, so these checks are still outstanding and
+  must pass before Phase 2 is complete.
 - Not yet implemented: invitation emails, admin unlock/activation workflows,
   `authz_version` cache eviction integration tests, and database-backed
   authorization-matrix tests. Phase 2 task 7 names admin unlock, while Phase 3
