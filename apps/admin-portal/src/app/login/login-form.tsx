@@ -11,6 +11,7 @@ import {
   Input,
   Label,
 } from "@prswssp/ui";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 export function LoginForm({ returnTo }: { returnTo: string }) {
@@ -104,6 +105,15 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
               <Button type="submit" className="w-full" disabled={pending}>
                 {pending ? "Signing in..." : "Sign in"}
               </Button>
+
+              <p className="text-center text-sm">
+                <Link
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                  href="/forgot-password"
+                >
+                  Forgot your password?
+                </Link>
+              </p>
             </form>
           </CardContent>
         </Card>

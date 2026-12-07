@@ -33,7 +33,12 @@ export function createAuthMiddleware(options: AuthMiddlewareOptions = {}) {
       return NextResponse.next();
     }
 
-    const target = new URL(buildLoginUrl(request.nextUrl.href, loginUrl));
+    // Resolve a relative login path (for example "/login") against the current
+    // origin; an absolute central login URL is used as-is.
+    const target = new URL(
+      buildLoginUrl(request.nextUrl.href, loginUrl),
+      request.nextUrl.origin,
+    );
     return NextResponse.redirect(target);
   };
 }

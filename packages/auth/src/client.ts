@@ -87,6 +87,21 @@ export async function changePassword(
   );
 }
 
+export async function requestPasswordReset(email: string): Promise<{ message: string }> {
+  return readEnvelope<{ message: string }>(
+    await post("/auth/forgot-password", { email }),
+  );
+}
+
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<{ message: string }> {
+  return readEnvelope<{ message: string }>(
+    await post("/auth/reset-password", { token, newPassword }),
+  );
+}
+
 export async function refreshSession(): Promise<void> {
   await readEnvelope<{ refreshed: boolean }>(await post("/auth/refresh"));
 }
