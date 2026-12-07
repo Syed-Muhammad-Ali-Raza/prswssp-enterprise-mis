@@ -33,4 +33,33 @@ describe("loadConfig", () => {
       /Invalid environment configuration/,
     );
   });
+
+  it("requires SMTP credentials to be set together", () => {
+    expect(() =>
+      loadConfig({ NODE_ENV: "test", SMTP_USER: "mailer@example.gov.pk" }),
+    ).toThrow(/SMTP_USER and SMTP_PASSWORD must be set together/);
+  });
+
+  it("maps SMTP credentials when both are present", () => {
+    const config = loadConfig({
+      NODE_ENV: "test",
+      SMTP_USER: "mailer@example.gov.pk",
+      SMTP_PASSWORD: "secret",
+    });
+
+    expect(config.smtpUser).toBe("mailer@example.gov.pk");
+    expect(config.smtpPassword).toBe("secret");
+  });
+
+  it("never exposes reset tokens in production", () => {
+    const config = loadConfig({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/prswssp",
+      AUTH_JWT_SECRET: "a".repeat(40),
+      AUTH_COOKIE_DOMAIN: ".example.gov.pk",
+      AUTH_EXPOSE_RESET_TOKEN: "true",
+    });
+
+    expect(config.authExposeResetToken).toBe(false);
+  });
 });

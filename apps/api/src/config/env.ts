@@ -56,6 +56,8 @@ const baseSchema = z.object({
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
   SMTP_SECURE: booleanString("false"),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
   SMTP_FROM: z.string().default("PRSWSSP MIS <no-reply@prswssp.local>"),
   SWAGGER_ENABLED: booleanString("true"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
@@ -87,6 +89,8 @@ export interface AppConfig {
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
+  smtpUser: string | null;
+  smtpPassword: string | null;
   smtpFrom: string;
   swaggerEnabled: boolean;
   logLevel: Env["LOG_LEVEL"];
@@ -125,6 +129,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
 
   const authJwtSecret = value.AUTH_JWT_SECRET?.trim() || DEV_JWT_SECRET;
+
+  const smtpUser = value.SMTP_USER?.trim() || null;
+  const smtpPassword = value.SMTP_PASSWORD?.trim() || null;
+
+  if ((smtpUser && !smtpPassword) || (!smtpUser && smtpPassword)) {
+    throw new Error(
+      "Invalid environment configuration: SMTP_USER and SMTP_PASSWORD must be set together.",
+    );
+  }
 
   if (value.NODE_ENV === "production") {
     if (authJwtSecret === DEV_JWT_SECRET || authJwtSecret.length < 32) {
@@ -166,6 +179,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     smtpHost: value.SMTP_HOST,
     smtpPort: value.SMTP_PORT,
     smtpSecure: value.SMTP_SECURE,
+    smtpUser,
+    smtpPassword,
     smtpFrom: value.SMTP_FROM,
     swaggerEnabled: value.SWAGGER_ENABLED,
     logLevel: value.LOG_LEVEL,

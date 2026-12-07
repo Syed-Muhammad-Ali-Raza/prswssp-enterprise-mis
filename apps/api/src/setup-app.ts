@@ -10,6 +10,30 @@ import { ResponseEnvelopeInterceptor } from "./common/response-envelope.intercep
 import type { AppConfig } from "./config/env";
 
 /**
+ * Builds the OpenAPI document from the live Nest metadata. Kept separate from
+ * `configureApp` so the committed artifact and the served Swagger UI cannot
+ * drift apart.
+ */
+export function buildOpenApiDocument(app: INestApplication, config: AppConfig) {
+  return SwaggerModule.createDocument(
+    app,
+    new DocumentBuilder()
+      .setTitle("PRSWSSP Enterprise MIS API")
+      .setDescription(
+        "REST API for the Punjab Rural Sustainable Water Supply and Sanitation Project MIS. " +
+          "Phase 2 exposes identity, session, and password lifecycle endpoints; domain " +
+          "endpoints arrive in later approved phases.",
+      )
+      .setVersion("0.1.0")
+      .addServer(config.apiPublicUrl, "Configured API origin")
+      .addCookieAuth("prswssp_at", { type: "apiKey", in: "cookie" }, "session")
+      .addTag("Authentication", "Central identity, sessions, and password lifecycle")
+      .addTag("Health", "Liveness and readiness probes")
+      .build(),
+  );
+}
+
+/**
  * Applies every cross-cutting concern to a Nest application instance so that
  * production bootstrap and automated tests exercise the same pipeline.
  */
@@ -57,22 +81,7 @@ export function configureApp(app: INestApplication): AppConfig {
   app.useGlobalFilters(new AllExceptionsFilter());
 
   if (config.swaggerEnabled) {
-    const document = SwaggerModule.createDocument(
-      app,
-      new DocumentBuilder()
-        .setTitle("PRSWSSP Enterprise MIS API")
-        .setDescription(
-          "REST API for the Punjab Rural Sustainable Water Supply and Sanitation Project MIS. " +
-            "Phase 1 exposes health endpoints only; domain endpoints arrive in later approved phases.",
-        )
-        .setVersion("0.1.0")
-        .addServer(config.apiPublicUrl, "Configured API origin")
-        .addCookieAuth("prswssp_at", { type: "apiKey", in: "cookie" }, "session")
-        .addTag("Health", "Liveness and readiness probes")
-        .build(),
-    );
-
-    SwaggerModule.setup("api/docs", app, document, {
+    SwaggerModule.setup("api/docs", app, buildOpenApiDocument(app, config), {
       swaggerOptions: { persistAuthorization: true },
     });
   }

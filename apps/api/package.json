@@ -9,6 +9,8 @@
     "start": "node dist/main.js",
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "prisma generate && jest --passWithNoTests",
+    "openapi:generate": "prisma generate && nest build && node dist/generate-openapi.js",
+    "openapi:check": "prisma generate && nest build && node dist/generate-openapi.js --check",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",

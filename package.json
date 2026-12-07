@@ -16,6 +16,8 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "openapi:generate": "pnpm --filter @prswssp/api openapi:generate",
+    "openapi:check": "pnpm --filter @prswssp/api openapi:check",
     "db:generate": "pnpm --filter @prswssp/api db:generate",
     "db:migrate": "pnpm --filter @prswssp/api db:migrate",
     "db:migrate:dev": "pnpm --filter @prswssp/api db:migrate:dev",

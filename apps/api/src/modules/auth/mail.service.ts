@@ -58,6 +58,10 @@ export class MailService {
         port: this.config.smtpPort,
         secure: this.config.smtpSecure,
         ignoreTLS: !this.config.smtpSecure,
+        auth:
+          this.config.smtpUser && this.config.smtpPassword
+            ? { user: this.config.smtpUser, pass: this.config.smtpPassword }
+            : undefined,
       });
     }
     return this.transporter;
