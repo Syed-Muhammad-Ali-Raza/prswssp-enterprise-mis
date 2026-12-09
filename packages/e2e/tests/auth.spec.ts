@@ -17,9 +17,9 @@ const APPS = [
   { name: "Central Administration", url: ADMIN_URL, heading: "Central Administration" },
   { name: "Water Supply Management", url: WATER_URL, heading: "Water Supply Management" },
   { name: "Sanitation Management", url: SANITATION_URL, heading: "Sanitation Management" },
-  { name: "Village & Beneficiary Management", url: VILLAGES_URL, heading: "Village & Beneficiary Management" },
-  { name: "Project Monitoring & Evaluation", url: MONITORING_URL, heading: "Project Monitoring & Evaluation" },
-  { name: "Finance & Procurement", url: FINANCE_URL, heading: "Finance & Procurement" },
+  { name: "Village and Community Management", url: VILLAGES_URL, heading: "Village and Community Management" },
+  { name: "Project Monitoring and Reporting", url: MONITORING_URL, heading: "Project Monitoring and Reporting" },
+  { name: "Finance and Procurement", url: FINANCE_URL, heading: "Finance and Procurement" },
   { name: "GIS Infrastructure Mapping", url: GIS_URL, heading: "GIS Infrastructure Mapping" },
 ] as const;
 
@@ -133,4 +133,3 @@ test("SSO grants access to all seven applications after one login", async ({ pag
     await expect(page.getByText("Access not granted")).toHaveCount(0);
   }
 });
-
