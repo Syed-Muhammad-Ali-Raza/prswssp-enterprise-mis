@@ -1,8 +1,8 @@
 # AGENTS.md — PRSWSSP Enterprise MIS
 
-**Current phase:** Phase 2 - Identity Platform (verification in progress)
-**Last updated:** 2026-12-07
-**Repository state:** Phase 1 monorepo scaffold and the Phase 2 identity platform are implemented. All seven applications use the central login, the admin portal hosts password reset, the OpenAPI artifact is committed and checked in CI, unit tests, lint, typecheck, and build pass, and the migration plus idempotent seed plus DB-backed auth integration tests pass in CI against PostgreSQL 16 with PostGIS. Playwright browser E2E coverage for login/reset and cross-app SSO passes in CI (commit 3979b84). Local Docker engine is still unavailable; Phase 2 should be formally accepted before starting Phase 3.
+**Current phase:** Phase 3 - Central administration (in progress)
+**Last updated:** 2026-12-09
+**Repository state:** Phase 1 scaffold and Phase 2 identity platform are implemented and accepted (CI-verified, including DB integration and Playwright E2E SSO/reset on commit 3979b84, run 48276248292). Phase 3 was explicitly approved by the user on 2026-12-09. Decision: admin unlock ownership is a Phase 2 follow-up (identity-side), not Phase 3 admin workflow scope; Phase 3 task 2 excludes unlock and will cover list/detail/invite/activate/deactivate/reset workflows. Local Docker engine is unavailable; use CI/Postgres service for DB verification.
 
 These instructions apply to every human or AI agent working in this repository. Read them before changing files.
 

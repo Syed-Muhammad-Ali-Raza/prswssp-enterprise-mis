@@ -1,6 +1,6 @@
 # Implementation Plan — PRSWSSP Enterprise MIS
 
-**Status:** Phase 2 implementation in progress (identity platform)
+**Status:** Phase 2 accepted (CI verification complete on 2026-12-09); Phase 3 not started (explicit approval required)
 **Version:** 0.2
 **Date:** 2026-12-05
 
@@ -22,7 +22,7 @@ Indicative effort assumes a core team of one technical lead/architect, two full-
 |---|---|---|---|
 | 0 | Repository analysis and architecture | complete on approval | — |
 | 1 | Monorepo foundation | 2–3 weeks | Phase 0 approval |
-| 2 | Identity platform | 3–4 weeks | Phase 1 |
+| 2 | Identity platform (accepted 2026-12-09) | 3–4 weeks | Phase 1 |
 | 3 | Central administration | 2–3 weeks | Phase 2 |
 | 4 | Village and community management | 3–4 weeks | Phase 3 |
 | 5 | Water supply | 4–5 weeks | Phase 4 |
@@ -110,9 +110,11 @@ Risks:
 - Docker Desktop resource constraints on Windows.
 - Over-building the UI package before real screens; keep Phase 1 primitives minimal.
 
-## 5. Phase 2 — Identity platform
+## 5. Phase 2 - Identity Platform (accepted)
 
 **Goal:** centralized authentication, sessions, RBAC, application access, and audit work across multiple apps.
+
+**Acceptance (2026-12-09):** User formally accepted Phase 2 after CI verification passed (commit 3979b84, run 48276248292: lint/typecheck/test/build, migration+seed+DB integration, Playwright E2E SSO/reset, API image build). Local Docker engine remains unavailable for local Compose/PostGIS runs.
 
 Tasks:
 
@@ -204,6 +206,13 @@ Risks:
 - Clock skew and token expiry; use server time and a small leeway.
 - Scope cache correctness; extensive tests required.
 
+### Phase 2 acceptance record
+
+- Acceptance decision: approved by user on 2026-12-09.
+- Evidence: CI run 48276248292 for commit 3979b84 passed (Lint/typecheck/test/build, Migration and seed check including DB-backed auth integration tests, E2E Playwright SSO/reset, Build API image).
+- Local limitation: Docker engine unavailable locally; local Compose/PostGIS E2E not executed on this machine.
+- Deferred follow-ups (not Phase 2 blockers unless re-scoped): invitation emails, admin unlock/activation ownership decision, authz_version cache eviction integration tests, DB-backed authorization-matrix tests, and the Phase 3 start gate (explicit approval + unlock ownership decision).
+
 ## 6. Phase 3 — Central administration
 
 **Goal:** administrators can operate the platform without database access.
@@ -211,7 +220,7 @@ Risks:
 Tasks:
 
 1. Admin dashboard summary endpoints and UI.
-2. User list/detail/invite/activate/deactivate/unlock/reset workflows.
+2. User list/detail/invite/activate/deactivate/reset workflows (unlock excluded; Phase 2 follow-up).
 3. Role management, permission catalog UI, role-permission editor.
 4. User-role assignment with scope picker and validity dates.
 5. Application registry management.

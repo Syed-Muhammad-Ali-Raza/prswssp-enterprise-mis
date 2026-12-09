@@ -10,7 +10,7 @@ A secure, modular platform for planning, delivery, monitoring, financing, procur
 - **Phase 2 identity platform:** implemented in code. It covers cookie based sessions, rotating refresh tokens, CSRF protection, Argon2id passwords, role and scope authorization, audit events, the identity seed catalog, and the central login flow.
 - **Frontend integration:** the admin portal hosts the central login, forced password change, forgot password, and reset password pages. All seven applications are connected to central login through shared proxy and server session helpers. The business workspaces remain placeholders until their approved phases.
 - **API contract:** the OpenAPI artifact is committed at `apps/api/openapi.json` and generated from the Nest controller metadata.
-- **Verification pending:** the PostgreSQL migration and seed run in CI against `postgis/postgis:16-3.4` and pass there. Database backed integration and end to end tests have not yet been executed because the local Docker engine could not start. Those tests must pass before Phase 2 is treated as complete.
+- **Verification (CI):** PostgreSQL migration, idempotent seed, DB-backed auth integration tests, and Playwright E2E SSO/reset coverage pass in CI against `postgis/postgis:16-3.4` (commit 3979b84, run 48276248292). Phase 2 was formally accepted by the user on 2026-12-09. Local Docker engine is still unavailable on this machine, so local Compose/PostGIS E2E was not run.
 - **Documentation:** `docs/` is synchronized with the implemented identity layer, including the outstanding verification items.
 
 ## Architecture
