@@ -1,4 +1,4 @@
-﻿import { defineConfig } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
 
 const baseURL = process.env.ADMIN_URL ?? "http://localhost:3000";
 

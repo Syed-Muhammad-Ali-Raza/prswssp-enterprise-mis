@@ -1,4 +1,4 @@
-﻿{
+{
   "extends": "../../packages/config-typescript/base.json",
   "compilerOptions": {
     "types": ["node"]

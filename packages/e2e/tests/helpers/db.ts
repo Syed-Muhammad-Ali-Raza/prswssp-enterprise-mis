@@ -1,4 +1,4 @@
-﻿import { createRequire } from "node:module";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,21 +14,58 @@ const DATABASE_URL =
 
 export const prisma = new PrismaClient({ datasources: { db: { url: DATABASE_URL } } });
 
+const APP_ACCESS_KEYS = [
+  "app.admin.access",
+  "app.water.access",
+  "app.sanitation.access",
+  "app.villages.access",
+  "app.monitoring.access",
+  "app.finance.access",
+  "app.gis.access",
+];
+
 export async function ensureBootstrapAdmin(input: {
   email: string;
   password: string;
   roleKey?: string;
 }) {
-  const roleKey = input.roleKey ?? "SYSTEM_ADMIN";
-  const role = await prisma.role.findUnique({ where: { key: roleKey } });
-  if (!role) throw new Error(`Role not found: ${roleKey}. Did you run db:seed?`);
-
+  const roleKey = input.roleKey ?? "E2E_ALL_APPS";
   const passwordHash = await argon2.hash(input.password, {
     type: argon2.argon2id,
     memoryCost: 65536,
     timeCost: 3,
     parallelism: 1,
   });
+
+  // Ensure an E2E role that can access all applications (test-only; not a system role).
+  const role = await prisma.role.upsert({
+    where: { key: roleKey },
+    update: { name: "E2E All Apps", isSystem: false },
+    create: {
+      key: roleKey,
+      name: "E2E All Apps",
+      description: "E2E test role with access to all applications.",
+      isSystem: false,
+    },
+  });
+
+  const permissions = await prisma.permission.findMany({
+    where: { key: { in: APP_ACCESS_KEYS } },
+    select: { id: true, key: true },
+  });
+  const found = new Set(permissions.map((p: { key: string }) => p.key));
+  const missing = APP_ACCESS_KEYS.filter((k) => !found.has(k));
+  if (missing.length > 0) {
+    throw new Error(`Missing seeded permissions: ${missing.join(", ")}. Did you run db:seed?`);
+  }
+
+  for (const permission of permissions as Array<{ id: string }>) {
+    await prisma.rolePermission.upsert({
+      where: { roleId_permissionId: { roleId: role.id, permissionId: permission.id } },
+      update: {},
+      create: { roleId: role.id, permissionId: permission.id },
+    });
+  }
 
   const existing = await prisma.user.findFirst({ where: { email: input.email, deletedAt: null } });
   if (existing) {
@@ -59,7 +96,7 @@ export async function ensureBootstrapAdmin(input: {
     data: {
       email: input.email,
       passwordHash,
-      firstName: "System",
+      firstName: "E2E",
       lastName: "Administrator",
       status: "ACTIVE",
       mustChangePassword: false,

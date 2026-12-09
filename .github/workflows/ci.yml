@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 
 on:
   push:
@@ -201,6 +201,8 @@ jobs:
           start_app @prswssp/gis
         env:
           API_INTERNAL_URL: http://localhost:4000
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+          NEXT_PUBLIC_AUTH_LOGIN_URL: http://localhost:3000/login
           AUTH_ALLOWED_REDIRECT_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005,http://localhost:3006
 
       - name: Wait for services
@@ -252,7 +254,7 @@ jobs:
       - name: Dump service logs on failure
         if: failure()
         run: |
-          for f in /tmp/api.log /tmp/app-*.log; do
+          for f in /tmp/api.log /tmp/_prswssp_*.log /tmp/app-*.log; do
             echo "===== $f ====="
             tail -n 200 "$f" || true
           done
@@ -274,6 +276,8 @@ jobs:
           tags: prswssp-api:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+
 
 
 

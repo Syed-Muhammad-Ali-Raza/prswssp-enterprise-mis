@@ -1,4 +1,4 @@
-﻿import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { ensureBootstrapAdmin, prisma } from "./helpers/db";
 
 const ADMIN_URL = process.env.ADMIN_URL ?? "http://localhost:3000";
@@ -10,7 +10,7 @@ const FINANCE_URL = process.env.FINANCE_URL ?? "http://localhost:3005";
 const GIS_URL = process.env.GIS_URL ?? "http://localhost:3006";
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "admin@example.gov.pk";
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "e2e-admin@example.gov.pk";
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "LocalDevAdmin!2026#1";
 
 const APPS = [
@@ -133,3 +133,4 @@ test("SSO grants access to all seven applications after one login", async ({ pag
     await expect(page.getByText("Access not granted")).toHaveCount(0);
   }
 });
+
