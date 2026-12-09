@@ -162,13 +162,21 @@ Progress (2026-12-07):
   listed. The same run exercised the server-side reset-token exposure flag; no
   token or credential is recorded in this repository.
 - Verified in CI: the `Migration and seed check` job applies the migration,
-  verifies migration status, and seeds twice to prove idempotency against the
-  `postgis/postgis:16-3.4` service. All three CI jobs passed on commit `43340ad`;
-  an earlier run failed because `db:seed` assumed a generated Prisma client,
-  which the seed and bootstrap scripts now generate themselves.
-- Not yet verified: database-backed integration and end-to-end tests. The Docker
-  engine was unavailable while working, so these checks are still outstanding and
-  must pass before Phase 2 is complete.
+  verifies migration status, seeds twice to prove idempotency, and runs the
+  DB-backed auth integration tests against the `postgis/postgis:16-3.4` service.
+  All three CI jobs passed on commit `43340ad`; an earlier run failed because
+  `db:seed` assumed a generated Prisma client, which the seed and bootstrap
+  scripts now generate themselves.
+- Added DB-backed Supertest integration tests for the Phase 2 identity flow
+  (`apps/api/test/integration/auth.integration.spec.ts`): CSRF enforcement,
+  login + `/auth/me`, permission/application visibility, refresh rotation and
+  reuse detection, password reset revocation, and forced password change. They
+  are gated by `RUN_DB_TESTS=true` and run in CI. Verified locally on 2026-12-09
+  against a local PostgreSQL 18 instance (6 passed). Docker/PostGIS was still not
+  available locally.
+- Not yet verified: end-to-end browser SSO coverage across all seven
+  applications. Docker/Compose E2E is still blocked locally by the unavailable
+  Docker engine. These checks are still outstanding before Phase 2 is complete.
 - Not yet implemented: invitation emails, admin unlock/activation workflows,
   `authz_version` cache eviction integration tests, and database-backed
   authorization-matrix tests. Phase 2 task 7 names admin unlock, while Phase 3

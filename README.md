@@ -95,6 +95,14 @@ pnpm build
 pnpm --filter @prswssp/api openapi:check
 ```
 
+Database-backed API integration tests run against a real PostgreSQL instance when `RUN_DB_TESTS=true`:
+
+```bash
+DATABASE_URL=postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public \
+RUN_DB_TESTS=true \
+pnpm --filter @prswssp/api test:db
+```
+
 ## Security baseline
 
 Implemented in the identity layer:

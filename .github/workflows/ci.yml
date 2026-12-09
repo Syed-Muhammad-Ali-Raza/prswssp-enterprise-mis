@@ -105,6 +105,12 @@ jobs:
       - name: Seed is idempotent
         run: corepack pnpm --filter @prswssp/api db:seed
 
+      - name: DB integration tests
+        run: corepack pnpm --filter @prswssp/api test:db
+        env:
+          RUN_DB_TESTS: "true"
+          DATABASE_URL: postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public
+
   docker-api:
     name: Build API image
     runs-on: ubuntu-latest
