@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+﻿import { expect, test, type Page } from "@playwright/test";
 import { ensureBootstrapAdmin, prisma } from "./helpers/db";
 
 const ADMIN_URL = process.env.ADMIN_URL ?? "http://localhost:3000";
@@ -51,7 +51,7 @@ test("redirects anonymous user to central login and returns after sign-in", asyn
 
 test("shows an error for invalid credentials", async ({ page }) => {
   await login(page, ADMIN_EMAIL, "WrongPassword!2026");
-  await expect(page.getByRole("alert")).toContainText(/invalid email or password/i);
+  await expect(page.locator('p[role="alert"]')).toContainText(/invalid email or password/i);
   await expect(page).toHaveURL(new RegExp(`/login`));
 });
 
@@ -118,7 +118,7 @@ test("password reset flow works end-to-end and revokes old password", async ({ p
   await page.getByLabel("Email").fill(apiEmail);
   await page.getByLabel("Password").fill(oldPassword);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert")).toContainText(/invalid email or password/i);
+  await expect(page.locator('p[role="alert"]')).toContainText(/invalid email or password/i);
 });
 
 test("SSO grants access to all seven applications after one login", async ({ page }) => {
@@ -128,7 +128,7 @@ test("SSO grants access to all seven applications after one login", async ({ pag
   for (const app of APPS) {
     await page.goto(`${app.url}/`);
     await expect(page).toHaveURL(`${app.url}/`);
-    await expect(page.getByRole("heading", { name: app.heading })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: app.heading, exact: true })).toBeVisible();
     await expect(page.getByText("Signed in as", { exact: false })).toBeVisible();
     await expect(page.getByText("Access not granted")).toHaveCount(0);
   }
