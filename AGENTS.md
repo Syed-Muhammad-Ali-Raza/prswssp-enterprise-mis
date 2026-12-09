@@ -2,7 +2,7 @@
 
 **Current phase:** Phase 2 - Identity Platform (verification in progress)
 **Last updated:** 2026-12-07
-**Repository state:** Phase 1 monorepo scaffold and the Phase 2 identity platform are implemented. All seven applications use the central login, the admin portal hosts password reset, the OpenAPI artifact is committed and checked in CI, unit tests, lint, typecheck, and build pass, and the migration plus idempotent seed plus DB-backed auth integration tests pass in CI against PostgreSQL 16 with PostGIS. Playwright browser E2E coverage has been added and runs in CI, but its first CI run must pass before Phase 2 is treated as complete.
+**Repository state:** Phase 1 monorepo scaffold and the Phase 2 identity platform are implemented. All seven applications use the central login, the admin portal hosts password reset, the OpenAPI artifact is committed and checked in CI, unit tests, lint, typecheck, and build pass, and the migration plus idempotent seed plus DB-backed auth integration tests pass in CI against PostgreSQL 16 with PostGIS. Playwright browser E2E coverage for login/reset and cross-app SSO passes in CI (commit 3979b84). Local Docker engine is still unavailable; Phase 2 should be formally accepted before starting Phase 3.
 
 These instructions apply to every human or AI agent working in this repository. Read them before changing files.
 

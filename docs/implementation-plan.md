@@ -178,8 +178,9 @@ Progress (2026-12-07):
   invalid-credential handling, sign-out, password reset flow, and cross-app SSO
   across all seven applications). The CI workflow includes an `E2E (Playwright)`
   job that runs against PostGIS 16, the built API, and all seven built Next.js
-  apps. Local Docker engine remains unavailable, so local Compose E2E was not run;
-  the first CI E2E run must pass before Phase 2 is treated as complete.
+  apps. Verified in CI on commit `3979b84` (run 48276248292): all four CI jobs
+  passed, including E2E. Local Docker engine remains unavailable, so local
+  Compose E2E was not run.
 - Not yet implemented: invitation emails, admin unlock/activation workflows,
   `authz_version` cache eviction integration tests, and database-backed
   authorization-matrix tests. Phase 2 task 7 names admin unlock, while Phase 3
