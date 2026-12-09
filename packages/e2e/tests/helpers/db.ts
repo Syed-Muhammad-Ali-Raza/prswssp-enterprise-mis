@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+﻿import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -37,15 +37,19 @@ export async function ensureBootstrapAdmin(input: {
     parallelism: 1,
   });
 
+  const adminApp = await prisma.application.findUnique({ where: { key: "admin" } });
+  if (!adminApp) throw new Error("Application 'admin' not found. Did you run db:seed?");
+
   // Ensure an E2E role that can access all applications (test-only; not a system role).
   const role = await prisma.role.upsert({
     where: { key: roleKey },
-    update: { name: "E2E All Apps", isSystem: false },
+    update: { name: "E2E All Apps", isSystem: false, applicationId: adminApp.id },
     create: {
       key: roleKey,
       name: "E2E All Apps",
       description: "E2E test role with access to all applications.",
       isSystem: false,
+      applicationId: adminApp.id,
     },
   });
 
