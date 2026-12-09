@@ -103,6 +103,12 @@ RUN_DB_TESTS=true \
 pnpm --filter @prswssp/api test:db
 ```
 
+Playwright end-to-end tests (run in CI against a real PostGIS + built apps stack):
+
+```bash
+pnpm test:e2e
+```
+
 ## Security baseline
 
 Implemented in the identity layer:

@@ -174,9 +174,12 @@ Progress (2026-12-07):
   are gated by `RUN_DB_TESTS=true` and run in CI. Verified locally on 2026-12-09
   against a local PostgreSQL 18 instance (6 passed). Docker/PostGIS was still not
   available locally.
-- Not yet verified: end-to-end browser SSO coverage across all seven
-  applications. Docker/Compose E2E is still blocked locally by the unavailable
-  Docker engine. These checks are still outstanding before Phase 2 is complete.
+- Added Playwright browser E2E coverage in `packages/e2e` (central login,
+  invalid-credential handling, sign-out, password reset flow, and cross-app SSO
+  across all seven applications). The CI workflow includes an `E2E (Playwright)`
+  job that runs against PostGIS 16, the built API, and all seven built Next.js
+  apps. Local Docker engine remains unavailable, so local Compose E2E was not run;
+  the first CI E2E run must pass before Phase 2 is treated as complete.
 - Not yet implemented: invitation emails, admin unlock/activation workflows,
   `authz_version` cache eviction integration tests, and database-backed
   authorization-matrix tests. Phase 2 task 7 names admin unlock, while Phase 3

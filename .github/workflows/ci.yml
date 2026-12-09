@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -111,6 +111,152 @@ jobs:
           RUN_DB_TESTS: "true"
           DATABASE_URL: postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public
 
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: prswssp
+          POSTGRES_PASSWORD: prswssp
+          POSTGRES_DB: prswssp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U prswssp -d prswssp"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public
+      NODE_ENV: test
+      API_URL: http://localhost:4000
+      ADMIN_URL: http://localhost:3000
+      WATER_URL: http://localhost:3001
+      SANITATION_URL: http://localhost:3002
+      VILLAGES_URL: http://localhost:3003
+      MONITORING_URL: http://localhost:3004
+      FINANCE_URL: http://localhost:3005
+      GIS_URL: http://localhost:3006
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005,http://localhost:3006
+      AUTH_ALLOWED_REDIRECT_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005,http://localhost:3006
+      AUTH_EXPOSE_RESET_TOKEN: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: corepack pnpm --filter @prswssp/api db:generate
+
+      - name: Apply migrations
+        run: corepack pnpm --filter @prswssp/api db:migrate
+
+      - name: Seed reference data
+        run: corepack pnpm --filter @prswssp/api db:seed
+
+      - name: Build
+        run: corepack pnpm build
+
+      - name: Install Playwright browser
+        run: corepack pnpm --filter @prswssp/e2e exec playwright install --with-deps chromium
+
+      - name: Start API
+        run: |
+          corepack pnpm --filter @prswssp/api start > /tmp/api.log 2>&1 &
+          echo $! > /tmp/api.pid
+        env:
+          NODE_ENV: development
+          PORT: "4000"
+          API_PUBLIC_URL: http://localhost:4000
+          DATABASE_URL: postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public
+          CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005,http://localhost:3006
+          AUTH_ALLOWED_REDIRECT_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005,http://localhost:3006
+          AUTH_EXPOSE_RESET_TOKEN: "true"
+          SMTP_HOST: localhost
+          SMTP_PORT: "1025"
+          SWAGGER_ENABLED: "false"
+
+      - name: Start web apps
+        run: |
+          start_app() { name=$1; file=$(echo "$name" | tr '/@' '__'); (corepack pnpm --filter "$name" start) > /tmp/$file.log 2>&1 & echo $! > /tmp/$file.pid; }
+          start_app @prswssp/admin-portal
+          start_app @prswssp/water-supply
+          start_app @prswssp/sanitation
+          start_app @prswssp/village-management
+          start_app @prswssp/project-monitoring
+          start_app @prswssp/finance-procurement
+          start_app @prswssp/gis
+        env:
+          API_INTERNAL_URL: http://localhost:4000
+          AUTH_ALLOWED_REDIRECT_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005,http://localhost:3006
+
+      - name: Wait for services
+        run: |
+          wait_for() {
+            url=$1
+            echo "waiting for $url"
+            for i in $(seq 1 60); do
+              code=$(curl -s -o /dev/null -w "%{http_code}" "$url" || true)
+              if [ "$code" = "200" ] || [ "$code" = "307" ] || [ "$code" = "302" ]; then
+                echo "ready: $url ($code)"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "FAILED: $url"
+            return 1
+          }
+          wait_for http://localhost:4000/health/live
+          wait_for http://localhost:3000/login
+          wait_for http://localhost:3001/
+          wait_for http://localhost:3002/
+          wait_for http://localhost:3003/
+          wait_for http://localhost:3004/
+          wait_for http://localhost:3005/
+          wait_for http://localhost:3006/
+
+      - name: Run Playwright tests
+        run: corepack pnpm --filter @prswssp/e2e e2e
+        env:
+          DATABASE_URL: postgresql://prswssp:prswssp@localhost:5432/prswssp?schema=public
+          API_URL: http://localhost:4000
+          ADMIN_URL: http://localhost:3000
+          WATER_URL: http://localhost:3001
+          SANITATION_URL: http://localhost:3002
+          VILLAGES_URL: http://localhost:3003
+          MONITORING_URL: http://localhost:3004
+          FINANCE_URL: http://localhost:3005
+          GIS_URL: http://localhost:3006
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: packages/e2e/playwright-report/
+          retention-days: 7
+
+      - name: Dump service logs on failure
+        if: failure()
+        run: |
+          for f in /tmp/api.log /tmp/app-*.log; do
+            echo "===== $f ====="
+            tail -n 200 "$f" || true
+          done
+
   docker-api:
     name: Build API image
     runs-on: ubuntu-latest
@@ -128,3 +274,8 @@ jobs:
           tags: prswssp-api:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+
+
+
+
