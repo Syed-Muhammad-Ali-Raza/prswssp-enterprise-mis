@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -113,7 +113,7 @@ jobs:
 
   e2e:
     name: E2E (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       postgres:
@@ -191,7 +191,7 @@ jobs:
 
       - name: Start web apps
         run: |
-          start_app() { name=$1; file=$(echo "$name" | tr '/@' '__'); (corepack pnpm --filter "$name" start) > /tmp/$file.log 2>&1 & echo $! > /tmp/$file.pid; }
+          start_app() { name=$1; file=$(echo "$name" | tr '/@' '__'); (corepack pnpm --filter "$name" start) > /tmp/app-$file.log 2>&1 & echo $! > /tmp/app-$file.pid; }
           start_app @prswssp/admin-portal
           start_app @prswssp/water-supply
           start_app @prswssp/sanitation
@@ -254,7 +254,7 @@ jobs:
       - name: Dump service logs on failure
         if: failure()
         run: |
-          for f in /tmp/api.log /tmp/_prswssp_*.log /tmp/app-*.log; do
+          for f in /tmp/api.log /tmp/app-*.log; do
             echo "===== $f ====="
             tail -n 200 "$f" || true
           done
@@ -276,6 +276,9 @@ jobs:
           tags: prswssp-api:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+
+
 
 
 
