@@ -405,3 +405,19 @@ Limits are configuration, not hard-coded. `429` responses include `Retry-After`.
 2. Confirm report export formats and maximum sizes.
 3. Confirm whether GIS needs vector tiles from day one or GeoJSON is sufficient.
 4. Confirm naming and approval semantics for finance/procurement workflows with business owners.
+## 9. Phase 3 admin endpoints (implemented slice)
+
+All endpoints are under `/api/v1/admin/*`, require authenticated session + CSRF for mutations, and are server-authorized by `app.admin.access` plus a resource permission.
+- `GET /admin/dashboard/summary` (`admin.dashboard.read`)
+- `GET/POST /admin/users`, `GET/PATCH /admin/users/:id`
+- `POST /admin/users/:id/activate`, `/deactivate`, `/reset-password` (`admin.user.*`) — **no unlock endpoint** (Phase 2 follow-up)
+- `GET /admin/users/:id/effective-access` (`admin.user.read`)
+- `POST/DELETE /admin/users/:id/assignments...` (`admin.user.manage`) — GLOBAL/ADMINISTRATIVE_UNIT validated; SCHEME deferred until scheme module exists
+- `GET/POST/PATCH /admin/roles`, `PUT /admin/roles/:id/permissions` (`admin.role.*`)
+- `GET /admin/permissions` (`admin.permission.read`)
+- `GET/POST/PATCH /admin/applications` (`admin.application.*`)
+- `GET/POST/PATCH /admin/administrative-units` (`admin.admin_unit.*`) — cycle-safe parent move enforced
+- `GET/PUT /admin/settings/:key`, `GET /admin/settings` (`admin.setting.*`)
+- `GET /admin/audit-logs`, `GET /admin/audit-logs/:id` (`admin.audit.read`)
+
+OpenAPI source of truth: `apps/api/openapi.json` (regenerated).

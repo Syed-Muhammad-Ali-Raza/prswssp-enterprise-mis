@@ -196,6 +196,570 @@
         ]
       }
     },
+    "/api/v1/admin/dashboard/summary": {
+      "get": {
+        "operationId": "AdministrationController_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Admin dashboard summary counts.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "AdministrationController_listUsers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "List users.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "post": {
+        "operationId": "AdministrationController_createUser",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Create/invite a user.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "get": {
+        "operationId": "AdministrationController_getUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Get user detail.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "patch": {
+        "operationId": "AdministrationController_updateUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Update user profile.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/activate": {
+      "post": {
+        "operationId": "AdministrationController_activateUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Activate a user.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/deactivate": {
+      "post": {
+        "operationId": "AdministrationController_deactivateUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Deactivate a user and revoke sessions.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/reset-password": {
+      "post": {
+        "operationId": "AdministrationController_resetPassword",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Trigger a password reset for a user.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/effective-access": {
+      "get": {
+        "operationId": "AdministrationController_effectiveAccess",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Get effective roles/permissions for a user.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/assignments": {
+      "post": {
+        "operationId": "AdministrationController_createAssignment",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Assign a role to a user (scoped).",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/assignments/{assignmentId}": {
+      "delete": {
+        "operationId": "AdministrationController_removeAssignment",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Remove a role assignment.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/roles": {
+      "get": {
+        "operationId": "AdministrationController_listRoles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "List roles.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "post": {
+        "operationId": "AdministrationController_createRole",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Create role.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/roles/{id}": {
+      "get": {
+        "operationId": "AdministrationController_getRole",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Get role detail.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "patch": {
+        "operationId": "AdministrationController_updateRole",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Update role.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/roles/{id}/permissions": {
+      "put": {
+        "operationId": "AdministrationController_replaceRolePermissions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Replace role permissions.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/permissions": {
+      "get": {
+        "operationId": "AdministrationController_listPermissions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "List permission catalog.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/applications": {
+      "get": {
+        "operationId": "AdministrationController_listApplications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "List applications.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "post": {
+        "operationId": "AdministrationController_createApplication",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Register application.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/applications/{id}": {
+      "patch": {
+        "operationId": "AdministrationController_updateApplication",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Update application.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/administrative-units": {
+      "get": {
+        "operationId": "AdministrationController_listUnits",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "List administrative units.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "post": {
+        "operationId": "AdministrationController_createUnit",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Create administrative unit.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/administrative-units/{id}": {
+      "get": {
+        "operationId": "AdministrationController_getUnit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Get administrative unit.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "patch": {
+        "operationId": "AdministrationController_updateUnit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Update/move administrative unit (cycle-safe).",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "AdministrationController_listSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "List system settings.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/settings/{key}": {
+      "get": {
+        "operationId": "AdministrationController_getSetting",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Get system setting.",
+        "tags": [
+          "Administration"
+        ]
+      },
+      "put": {
+        "operationId": "AdministrationController_upsertSetting",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Upsert system setting.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "operationId": "AdministrationController_listAuditLogs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Search audit logs.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs/{id}": {
+      "get": {
+        "operationId": "AdministrationController_getAuditLog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "prswssp_at": []
+          }
+        ],
+        "summary": "Get audit log detail.",
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
     "/health/live": {
       "get": {
         "operationId": "HealthController_live",

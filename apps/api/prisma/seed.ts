@@ -359,6 +359,8 @@ export const ROLE_PERMISSIONS: Record<SystemRoleKey, string[]> = {
     "admin.permission.read",
     "admin.application.read",
     "admin.hierarchy.read",
+    "admin.admin_unit.read",
+    "admin.setting.read",
     "village.village.read",
     "village.household.read",
     "beneficiary.beneficiary.read",

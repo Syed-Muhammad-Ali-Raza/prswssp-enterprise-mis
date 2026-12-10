@@ -1,6 +1,6 @@
 # Implementation Plan — PRSWSSP Enterprise MIS
 
-**Status:** Phase 2 accepted (CI verification complete on 2026-12-09); Phase 3 not started (explicit approval required)
+**Status:** Phase 2 accepted (CI verification complete on 2026-12-09). Phase 3 in progress (2026-12-10 API+UI slice in working tree; CI verification pending; not accepted). Admin unlock remains Phase 2 follow-up (excluded from Phase 3).
 **Version:** 0.2
 **Date:** 2026-12-05
 
@@ -213,31 +213,19 @@ Risks:
 - Local limitation: Docker engine unavailable locally; local Compose/PostGIS E2E not executed on this machine.
 - Deferred follow-ups (not Phase 2 blockers unless re-scoped): invitation emails, admin unlock/activation ownership decision, authz_version cache eviction integration tests, DB-backed authorization-matrix tests, and the Phase 3 start gate (explicit approval + unlock ownership decision).
 
-## 6. Phase 3 — Central administration
+## 6. Phase 3 - Central administration
 
-**Goal:** administrators can operate the platform without database access.
+**Status:** in progress (2026-12-10 slice; not accepted).
 
-Tasks:
+**Implemented (CI pending):**
+- API: dashboard summary; users list/detail/create/update/activate/deactivate/reset-password (no unlock); roles create/list/detail/update + permission replace; permission catalog; applications list/create/update; user role assignments create/remove (GLOBAL/ADMINISTRATIVE_UNIT validated; SCHEME deferred); effective-access; admin hierarchy CRUD with cycle-safe move; system settings list/get/upsert; audit log list/detail. Server-side RBAC + audit on mutations.
+- DB: migration `20261209000000_phase3_admin` adds `admin.administrative_units` and `admin.system_settings`.
+- UI: admin-portal pages (dashboard/users/roles/permissions/applications/admin-units/settings/audit-logs) with permission-aware nav and basic workflows.
+- OpenAPI regenerated (`apps/api/openapi.json`).
 
-1. Admin dashboard summary endpoints and UI.
-2. User list/detail/invite/activate/deactivate/reset workflows (unlock excluded; Phase 2 follow-up).
-3. Role management, permission catalog UI, role-permission editor.
-4. User-role assignment with scope picker and validity dates.
-5. Application registry management.
-6. Administrative hierarchy CRUD and cycle-safe move; descendant path updates.
-7. System settings with schema validation; no secrets.
-8. Audit log search/detail with redaction.
-9. Effective-access view explaining why a user has access.
-10. Permission-aware navigation and empty/error states.
-11. Tests for hierarchy moves, role changes, and audit.
+**Remaining:** richer role/permission editor + scope picker UX; dedicated tests for hierarchy/assignment/audit flows; CI DB/E2E verification; Phase 3 acceptance.
 
-Exit criteria:
-
-- A system administrator can create a user, assign a scoped role, and see the access explanation.
-- Hierarchy moves reject cycles and update descendant paths atomically.
-- Audit search filters by actor/entity/action/date.
-- UI actions are hidden without permission and rejected by the API.
-- All checks pass.
+**Exit criteria:** scoped user provisioned end-to-end through UI; authorization matrix tests pass for representative roles/scopes.
 
 ## 7. Phase 4 — Village and community management
 

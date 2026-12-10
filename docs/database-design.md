@@ -566,3 +566,12 @@ Rules:
 4. Whether CNIC is mandatory for all beneficiaries or only for enrollment.
 5. Whether scheme codes are project-generated or inherited from an existing government registry.
 6. Expected household/beneficiary volume for capacity and partitioning decisions.
+
+## Phase 3 admin tables (implemented)
+
+Migration: pps/api/prisma/migrations/20261209000000_phase3_admin/migration.sql (schema dmin).
+
+- dmin.administrative_units — canonical hierarchy (PROVINCE|DIVISION|DISTRICT|TEHSIL|UNION_COUNCIL), self-FK parent_id, materialized path/depth, soft-delete (deleted_at), partial unique name indexes per parent. Cycle-safe parent moves enforced in service.
+- dmin.system_settings — key/value JSON settings (key PK) owned by administration.
+
+Both tables follow UUID ids / 	imestamptz conventions. Ownership: administration module only.

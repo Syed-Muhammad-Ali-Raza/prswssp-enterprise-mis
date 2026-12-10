@@ -1,0 +1,28 @@
+import { AdminShell } from "@/components/admin-shell";
+import { adminApi } from "@/lib/api";
+import { Badge, Card, CardContent, CardHeader, CardTitle } from "@prswssp/ui";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { serverEnv } from "@/lib/server-env";
+export const dynamic = "force-dynamic";
+async function apiAction(path: string, method: string, body?: unknown) { "use server"; const cs = await cookies(); const cookie = cs.getAll().map((c)=>`${c.name}=${c.value}`).join("; "); const csrf = cs.get("prswssp_csrf")?.value ?? ""; const res = await fetch(new URL(path, serverEnv.apiInternalUrl), { method, headers: { "content-type":"application/json", cookie, "x-csrf-token": csrf, "x-requested-with":"XMLHttpRequest" }, body: body?JSON.stringify(body):undefined, cache:"no-store" }); if (!res.ok) throw new Error((await res.text()) || "Request failed"); }
+async function postAction(path: string) { "use server"; await apiAction(path, "POST"); }
+export default async function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const userRes = await adminApi<any>(`/api/v1/admin/users/${id}`); const user = userRes.data ?? userRes;
+  const roles = (await adminApi<any>("/api/v1/admin/roles").catch(()=>({data:[]}))).data ?? [];
+  const units = (await adminApi<any>("/api/v1/admin/administrative-units", { query: { pageSize: 100 } }).catch(()=>({data:[]}))).data ?? [];
+  const perms = ((await adminApi<any>(`/api/v1/admin/users/${id}/effective-access`).catch(()=>null))?.data?.permissions) ?? [];
+  async function activate() { "use server"; await postAction(`/api/v1/admin/users/${id}/activate`); revalidatePath(`/users/${id}`); }
+  async function deactivate() { "use server"; await postAction(`/api/v1/admin/users/${id}/deactivate`); revalidatePath(`/users/${id}`); }
+  async function resetPw() { "use server"; await postAction(`/api/v1/admin/users/${id}/reset-password`); revalidatePath(`/users/${id}`); }
+  async function assignRole(formData: FormData) { "use server"; const roleId=String(formData.get("roleId")||""); const scopeType=String(formData.get("scopeType")||"GLOBAL"); const scopeId=String(formData.get("scopeId")||"")||null; await apiAction(`/api/v1/admin/users/${id}/assignments`, "POST", { roleId, scopeType, scopeId: scopeType==="GLOBAL"?null:scopeId }); revalidatePath(`/users/${id}`); }
+  async function removeAssignment(formData: FormData) { "use server"; await apiAction(`/api/v1/admin/users/${id}/assignments/${String(formData.get("assignmentId")||"")}`, "DELETE"); revalidatePath(`/users/${id}`); }
+  return (<AdminShell title={`${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email} description={`Status: ${user.status}. No unlock (Phase 2 follow-up).`}>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card><CardHeader><CardTitle>Profile</CardTitle></CardHeader><CardContent className="space-y-2 text-sm"><div>Email: {user.email}</div><div>Status: <Badge variant={user.status==="ACTIVE"?"success":user.status==="LOCKED"?"warning":"secondary"}>{user.status}</Badge></div><div className="flex flex-wrap gap-2 pt-2"><form action={activate}><button className="h-9 rounded-md border px-3 text-sm">Activate</button></form><form action={deactivate}><button className="h-9 rounded-md border px-3 text-sm">Deactivate</button></form><form action={resetPw}><button className="h-9 rounded-md border px-3 text-sm">Send reset</button></form></div></CardContent></Card>
+      <Card><CardHeader><CardTitle>Assign role</CardTitle></CardHeader><CardContent><form action={assignRole} className="grid gap-2 text-sm"><label>Role<select name="roleId" className="mt-1 h-9 w-full rounded-md border px-2" required>{roles.map((r:any)=><option key={r.id} value={r.id}>{r.name} ({r.application?.key})</option>)}</select></label><label>Scope<select name="scopeType" className="mt-1 h-9 w-full rounded-md border px-2"><option value="GLOBAL">GLOBAL</option><option value="ADMINISTRATIVE_UNIT">ADMINISTRATIVE_UNIT</option></select></label><label>Admin unit<select name="scopeId" className="mt-1 h-9 w-full rounded-md border px-2"><option value="">(none)</option>{units.map((u:any)=><option key={u.id} value={u.id}>{u.name} ({u.type})</option>)}</select></label><button className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground w-fit" type="submit">Assign</button></form></CardContent></Card>
+    </div>
+    <Card><CardHeader><CardTitle>Assignments</CardTitle></CardHeader><CardContent className="space-y-2">{(user.assignments ?? []).length===0 ? <p className="text-sm text-muted-foreground">No assignments.</p> : (user.assignments ?? []).map((a:any)=> (<div key={a.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><div><div className="font-medium">{a.role?.name} <span className="text-muted-foreground">({a.role?.application?.key})</span></div><div className="text-xs text-muted-foreground">{a.scopeType}{a.scopeId?` · ${a.scopeId}`:""}</div></div><form action={removeAssignment}><input type="hidden" name="assignmentId" value={a.id} /><button className="text-xs underline" type="submit">Remove</button></form></div>))}</CardContent></Card>
+    <Card><CardHeader><CardTitle>Effective permissions</CardTitle></CardHeader><CardContent><div className="flex flex-wrap gap-2">{perms.length===0?<p className="text-sm text-muted-foreground">None.</p>:perms.map((p:string)=><span key={p} className="rounded border px-2 py-1 text-xs">{p}</span>)}</div></CardContent></Card>
+  </AdminShell>); }

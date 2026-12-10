@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+﻿import { Global, Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 
@@ -51,6 +51,6 @@ import { RateLimitService } from "./rate-limit.service";
     PasswordService,
     RateLimitService,
   ],
-  exports: [AuthService, AuthorizationService, IdentityRepository, CookieService],
+  exports: [AuthService, AuthorizationService, IdentityRepository, CookieService, PasswordService, MailService],
 })
 export class AuthModule {}
