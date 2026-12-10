@@ -1,4 +1,4 @@
-﻿import { Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { Prisma, type AdministrativeUnitType, type ScopeType, type UserStatus } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 
@@ -86,6 +86,19 @@ export class AdministrationRepository {
   findAdminUnit(id: string) { return this.prisma.administrativeUnit.findFirst({ where: { id, deletedAt: null }, include: { parent: { select: { id: true, name: true, type: true, path: true } }, children: { where: { deletedAt: null }, select: { id: true, name: true, type: true } , orderBy: { name: "asc" } } } }); }
   createAdminUnit(data: { name: string; type: AdministrativeUnitType; parentId?: string | null; path: string; depth: number; isActive: boolean }) { return this.prisma.administrativeUnit.create({ data: { name: data.name, type: data.type, parentId: data.parentId ?? null, path: data.path, depth: data.depth, isActive: data.isActive } }); }
   updateAdminUnit(id: string, data: Prisma.AdministrativeUnitUpdateInput) { return this.prisma.administrativeUnit.update({ where: { id }, data }); }
+  async moveAdminUnit(id: string, data: { name?: string; isActive?: boolean; parentId: string | null; path: string; depth: number; oldPath: string; newPath: string; newDepth: number }) {
+    return this.prisma.$transaction(async (tx) => {
+      const descendants = await tx.administrativeUnit.findMany({ where: { deletedAt: null, path: { startsWith: `${data.oldPath}/` } }, select: { id: true, path: true } });
+      const updated = await tx.administrativeUnit.update({ where: { id }, data: { ...(data.name !== undefined ? { name: data.name } : {}), ...(data.isActive !== undefined ? { isActive: data.isActive } : {}), parentId: data.parentId, path: data.path, depth: data.depth } });
+      for (const d of descendants) {
+        const suffix = d.path.slice(data.oldPath.length);
+        const updatedPath = `${data.newPath}${suffix}`;
+        const depth = updatedPath.split("/").length - 1;
+        await tx.administrativeUnit.update({ where: { id: d.id }, data: { path: updatedPath, depth } });
+      }
+      return { updated, descendantCount: descendants.length };
+    });
+  }
   async listDescendantIds(id: string) {
     const unit = await this.prisma.administrativeUnit.findUnique({ where: { id }, select: { path: true } });
     if (!unit) return [];

@@ -1,4 +1,4 @@
-﻿import { Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import { AppException } from "../../common/app-exception";
@@ -189,15 +189,9 @@ export class AdministrationService {
       if (parent && (parent.path === unit.path || parent.path.startsWith(`${unit.path}/`))) throw AppException.badRequest("VALIDATION_ERROR", "Cannot move a unit under its own descendant.");
       const newPath = parent ? `${parent.path}/${id}` : id;
       const newDepth = parent ? parent.depth + 1 : 0;
-      const descendants = await this.repo.listDescendantIds(id);
-      // update descendants paths/depths
-      for (const d of descendants) {
-        const suffix = d.path.slice(unit.path.length); // includes /...
-        const updatedPath = `${newPath}${suffix}`;
-        const updatedDepth = newDepth + (updatedPath.split("/").length - 1);
-        await this.repo.updateAdminUnit(d.id, { path: updatedPath, depth: updatedDepth });
-      }
-      data.parentId = input.parentId ?? null; data.path = newPath; data.depth = newDepth;
+      const moved = await this.repo.moveAdminUnit(id, { name: data.name, isActive: data.isActive, parentId: input.parentId ?? null, path: newPath, depth: newDepth, oldPath: unit.path, newPath, newDepth });
+      await this.audit.record({ action: "ADMIN_UNIT_UPDATED", entityType: "administrative_unit", entityId: id, actorUserId: actor.user.id, actorEmail: actor.user.email, applicationKey: "admin", metadata: { fields: Object.keys(input), descendantsUpdated: moved.descendantCount }, ...request });
+      return this.repo.findAdminUnit(id);
     }
     const updated = await this.repo.updateAdminUnit(id, data);
     await this.audit.record({ action: "ADMIN_UNIT_UPDATED", entityType: "administrative_unit", entityId: id, actorUserId: actor.user.id, actorEmail: actor.user.email, applicationKey: "admin", metadata: { fields: Object.keys(input) }, ...request });
