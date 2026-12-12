@@ -1,4 +1,4 @@
-﻿-- Phase 3: Central administration (admin units + system settings)
+-- Phase 3: Central administration (admin units + system settings)
 CREATE SCHEMA IF NOT EXISTS "admin";
 
 CREATE TYPE "admin"."AdministrativeUnitType" AS ENUM ('PROVINCE','DIVISION','DISTRICT','TEHSIL','UNION_COUNCIL');
@@ -12,7 +12,7 @@ CREATE TABLE "admin"."administrative_units" (
   "depth" INTEGER NOT NULL DEFAULT 0,
   "is_active" BOOLEAN NOT NULL DEFAULT true,
   "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMPTZ(3) NOT NULL,
   "deleted_at" TIMESTAMPTZ(3),
   CONSTRAINT "administrative_units_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "administrative_units_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "admin"."administrative_units"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -32,6 +32,6 @@ CREATE TABLE "admin"."system_settings" (
   "description" TEXT,
   "updated_by" UUID,
   "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMPTZ(3) NOT NULL,
   CONSTRAINT "system_settings_pkey" PRIMARY KEY ("key")
 );

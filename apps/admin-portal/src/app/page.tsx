@@ -1,4 +1,4 @@
-﻿import { hasPermission } from "@prswssp/auth";
+import { hasPermission } from "@prswssp/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, StatCard } from "@prswssp/ui";
 import Link from "next/link";
 import { adminApi } from "@/lib/api";

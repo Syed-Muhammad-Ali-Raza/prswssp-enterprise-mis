@@ -24,6 +24,8 @@ export async function resetDatabase(client: PrismaClient): Promise<void> {
   await client.user.deleteMany();
   await client.permission.deleteMany();
   await client.role.deleteMany();
+  await client.systemSetting.deleteMany();
+  await client.administrativeUnit.deleteMany();
   await client.application.deleteMany();
   await client.platformSetting.deleteMany();
 }
